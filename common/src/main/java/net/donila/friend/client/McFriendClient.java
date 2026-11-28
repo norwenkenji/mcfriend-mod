@@ -1,5 +1,7 @@
 package net.donila.friend.client;
 
+
+import net.donila.friend.instrument.Hooks;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.InputConstants.Type;
@@ -59,7 +61,7 @@ public class McFriendClient {
         SkillsScreen.клавиша = openSkills;
         openWheel = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.wheel", Type.KEYSYM, 82, "category.mcfriend"));
         WheelScreen.клавиша = openWheel;
-        ПроверкаКлиент.register();
+        Hooks.qaClient();
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         ОкноБориКлиент.register();
         Platform.get().network().onClient(ОкноШахты.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.шахтуСразу = true));

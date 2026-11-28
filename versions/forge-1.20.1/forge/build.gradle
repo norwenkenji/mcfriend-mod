@@ -117,3 +117,9 @@ tasks.register('checkCommonPurity') {
 tasks.named('compileJava') {
     dependsOn 'checkCommonPurity'
 }
+
+// Релизная сборка без отладки: QA-стенды (пакет qa) в jar не попадают.
+// Рабочий код не ссылается на них напрямую — вход идёт через instrument.Hooks.
+tasks.withType(Jar).configureEach {
+    exclude 'net/donila/friend/qa/**'
+}
