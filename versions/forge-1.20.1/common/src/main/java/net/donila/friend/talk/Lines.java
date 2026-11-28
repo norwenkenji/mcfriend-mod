@@ -1351,11 +1351,19 @@ public final class Lines {
         return кто.level().getNearestPlayer(кто.getX(), кто.getY(), кто.getZ(), 16.0, ты -> !ты.isSpectator() && ты.isAlive()) != null;
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong чтениеРеплик = new java.util.concurrent.atomic.AtomicLong();
+
     private static List<String> прочитать(String имя) {
         String файл = "assets/mcfriend/lines/" + имя + ".md";
+        long начато = System.nanoTime();
 
         try (InputStream in = Lines.class.getClassLoader().getResourceAsStream(файл)) {
-            return in == null ? null : new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList();
+            if (in == null) {
+                return null;
+            }
+            List<String> строки = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList();
+            чтениеРеплик.addAndGet(System.nanoTime() - начато);
+            return строки;
         } catch (Exception беда) {
             McFriend.LOGGER.warn("Реплики: {} не прочитался — {}", файл, беда.toString());
             return null;
@@ -1374,6 +1382,8 @@ public final class Lines {
     }
 
     public static void load() {
+        long начато = System.nanoTime();
+        чтениеРеплик.set(0L);
         ПРО.clear();
         ЗОВУТ.clear();
         ПРИОРИТЕТ.clear();
@@ -1386,8 +1396,18 @@ public final class Lines {
         отложено = 0;
         ГРУППА.clear();
 
-        for (ResourceLocation вид : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+        // параллельное чтение: 465 файлов реплик читаются с диска независимо,
+        // а разбор и запись в общие карты остаются последовательными — порядок реплик не меняется.
+        Map<ResourceLocation, List<String>> прочитано = new java.util.concurrent.ConcurrentHashMap<>();
+        BuiltInRegistries.ENTITY_TYPE.keySet().parallelStream().forEach(вид -> {
             List<String> строки = прочитать("minecraft".equals(вид.getNamespace()) ? вид.getPath() : вид.getNamespace() + "_" + вид.getPath());
+            if (строки != null) {
+                прочитано.put(вид, строки);
+            }
+        });
+
+        for (ResourceLocation вид : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+            List<String> строки = прочитано.get(вид);
             if (строки != null) {
                 String группа = группа(строки);
                 if (группа != null) {
@@ -1439,7 +1459,10 @@ public final class Lines {
         }
 
         int всего = ПРО.values().stream().mapToInt(List::size).sum();
-        McFriend.LOGGER.info("Реплики: {} зверей, {} фраз; ещё {} ждут условий и пока молчат", new Object[]{ПРО.size(), всего, отложено});
+        McFriend.LOGGER.info(
+            "Реплики: {} зверей, {} фраз; ещё {} ждут условий и пока молчат — загрузка {} мс (из них чтение файлов {} мс)",
+            new Object[]{ПРО.size(), всего, отложено, String.format(java.util.Locale.ROOT, "%.1f", (System.nanoTime() - начато) / 1_000_000.0), String.format(java.util.Locale.ROOT, "%.1f", чтениеРеплик.get() / 1_000_000.0)}
+        );
     }
 
     private static void разобрать(ResourceLocation вид, List<String> строки) {
@@ -1448,22 +1471,44 @@ public final class Lines {
 
         for (String сырая : строки) {
             String строка = сырая.trim();
+
+            // быстрый путь: почти все строки в файлах — нумерованные фразы «1. текст».
+            // Ведём их мимо пяти регулярок и без лишних toLowerCase.
+            if (!строка.isEmpty() && Character.isDigit(строка.charAt(0))) {
+                Matcher номер = С_НОМЕРОМ.matcher(строка);
+                if (номер.matches()) {
+                    String текст = номер.group(1).trim();
+                    if (текст.contains("(")) {
+                        отложено++;
+                    } else {
+                        Lines.Реплика реплика = реплика(текст);
+                        if (реплика == null) {
+                            отложено++;
+                        } else if (!реплика.текст().isEmpty()) {
+                            ПРО.computeIfAbsent(вид, любой -> new ArrayList<>()).add(реплика);
+                        }
+                    }
+                    continue;
+                }
+            }
+
+            String низ = строка.toLowerCase(Locale.ROOT);
             if (строка.startsWith("# ")) {
                 ЗОВУТ.put(вид, строка.substring(2).trim());
-            } else if ("боится".equals(строка.toLowerCase(Locale.ROOT))) {
+            } else if ("боится".equals(низ)) {
                 БОИТСЯ.add(вид);
-            } else if ("значок вена".equals(строка.toLowerCase(Locale.ROOT))) {
+            } else if ("значок вена".equals(низ)) {
                 ВЕНОЙ.add(вид);
             } else {
-                Matcher издалека = ИЗДАЛЕКА_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
+                Matcher издалека = ИЗДАЛЕКА_СТРОКА.matcher(низ);
                 if (издалека.matches()) {
                     ИЗДАЛЕКА.put(вид, издалека.group(1) == null ? 16.0 : Double.parseDouble(издалека.group(1)));
                 } else {
-                    Matcher приоритет = ПРИОРИТЕТ_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
+                    Matcher приоритет = ПРИОРИТЕТ_СТРОКА.matcher(низ);
                     if (приоритет.matches()) {
                         ПРИОРИТЕТ.put(вид, Integer.parseInt(приоритет.group(1)));
                     } else {
-                        Matcher взгляд = ВЗГЛЯД_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
+                        Matcher взгляд = ВЗГЛЯД_СТРОКА.matcher(низ);
                         if (взгляд.matches()) {
                             Integer какой = взгляд(взгляд.group(1).trim());
                             if (какой != null) {
@@ -1473,7 +1518,7 @@ public final class Lines {
                                     .warn("Реплики: у «{}» взгляд «{}» мод не знает — знает {}", new Object[]{вид, взгляд.group(1).trim(), ВЗГЛЯДЫ.keySet()});
                             }
                         } else {
-                            Matcher голос = ГОЛОС_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
+                            Matcher голос = ГОЛОС_СТРОКА.matcher(низ);
                             if (голос.matches()) {
                                 String какой = голос.group(1).trim();
                                 String сначала = null;
