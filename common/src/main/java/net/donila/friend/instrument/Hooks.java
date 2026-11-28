@@ -63,4 +63,36 @@ public final class Hooks {
             return false;
         }
     }
+
+    private static PanelHook panel;
+
+    /** Канал отладочной панели. В релизе — {@link PanelHook#NONE}. */
+    public static PanelHook panel() {
+        if (panel == null) {
+            Object module = optional("net.donila.friend.debug.PanelImpl");
+            panel = module instanceof PanelHook hook ? hook : PanelHook.NONE;
+        }
+        return panel;
+    }
+
+    private static ReportsServer reportsServer;
+    private static ReportsClient reportsClient;
+
+    /** Отладочные отчёты на сервере. В релизе — {@link ReportsServer#NONE}. */
+    public static ReportsServer reportsServer() {
+        if (reportsServer == null) {
+            Object module = optional("net.donila.friend.debug.ReportsServerImpl");
+            reportsServer = module instanceof ReportsServer hook ? hook : ReportsServer.NONE;
+        }
+        return reportsServer;
+    }
+
+    /** Отладочные отчёты на клиенте. В релизе — {@link ReportsClient#NONE}. */
+    public static ReportsClient reportsClient() {
+        if (reportsClient == null) {
+            Object module = optional("net.donila.friend.debug.ReportsClientImpl");
+            reportsClient = module instanceof ReportsClient hook ? hook : ReportsClient.NONE;
+        }
+        return reportsClient;
+    }
 }

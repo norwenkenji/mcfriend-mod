@@ -9,11 +9,8 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.client.okno.ОкноБориКлиент;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.client.wheel.WheelScreen;
-import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.debug.HoldKeys;
-import net.donila.friend.debug.PathReport;
-import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.TraceMode;
 import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.ModEntities;
@@ -62,6 +59,7 @@ public class McFriendClient {
         openWheel = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.wheel", Type.KEYSYM, 82, "category.mcfriend"));
         WheelScreen.клавиша = openWheel;
         Hooks.qaClient();
+        Hooks.reportsClient().register();
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         ОкноБориКлиент.register();
         Platform.get().network().onClient(ОкноШахты.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.шахтуСразу = true));
@@ -70,13 +68,10 @@ public class McFriendClient {
                 context.client().setScreen(new WheelScreen(payload));
             }
         }));
-        Platform.get().network().onClient(PathReport.TYPE, (payload, context) -> PathDebugRenderer.accept(payload));
-        Platform.get().network().onClient(RouteReport.TYPE, (payload, context) -> RouteDebugRenderer.accept(payload));
         Platform.get().network().onClient(ChiselMode.TYPE, (payload, context) -> context.client().execute(() -> ChiselRenderer.showing(payload.on())));
         Platform.get().network().onClient(
             TraceMode.TYPE, (payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
         );
-        Platform.get().network().onClient(BoxReport.TYPE, (payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
         Platform.get().network().onClient(PlacedMarks.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         Platform.get().network().onClient(BoryaBeds.TYPE, (payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
         Platform.get().network().onClient(
@@ -93,9 +88,7 @@ public class McFriendClient {
             }
         });
         Platform.get().client().playDisconnect((handler, client) -> {
-            PathDebugRenderer.forget();
-            RouteDebugRenderer.forget();
-            BoxRenderer.forget();
+        Hooks.reportsClient().forget();
             PlacedRenderer.forget();
             BedPawRenderer.forget();
             ВерстакПризрак.forget();
@@ -162,7 +155,7 @@ public class McFriendClient {
                     PlacedRenderer.tick(client);
 
                     while (toggleRoute != null && toggleRoute.consumeClick()) {
-                        int mode = RouteDebugRenderer.cycle();
+                        int mode = Hooks.reportsClient().cycleRoutes();
                         FaceLayer.lasers(mode != 0);
                         if (client.player != null) {
                             client.player.displayClientMessage(Component.literal(switch (mode) {
@@ -174,10 +167,10 @@ public class McFriendClient {
                     }
 
                     while (togglePaths != null && togglePaths.consumeClick()) {
-                        PathDebugRenderer.toggle();
+                        Hooks.reportsClient().togglePaths();
                         if (client.player != null) {
                             client.player
-                                .displayClientMessage(Component.literal(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен"), true);
+                                .displayClientMessage(Component.literal(Hooks.reportsClient().pathsEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен"), true);
                         }
                     }
 
@@ -195,9 +188,6 @@ public class McFriendClient {
         Platform.get().client().afterEntities(FrameMeter::frame);
         Platform.get().client().afterEntities(ChiselRenderer::render);
         Platform.get().client().afterEntities(EyesDebugRenderer::render);
-        Platform.get().client().afterEntities(PathDebugRenderer::render);
-        Platform.get().client().afterEntities(BoxRenderer::render);
-        Platform.get().client().afterEntities(RouteDebugRenderer::render);
         Platform.get().client().afterEntities(PlacedRenderer::render);
         Platform.get().client().afterEntities(BedPawRenderer::render);
         Platform.get().client().afterEntities(ВерстакПризрак::render);

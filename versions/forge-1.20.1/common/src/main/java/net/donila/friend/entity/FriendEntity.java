@@ -1,5 +1,7 @@
 package net.donila.friend.entity;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -8,7 +10,6 @@ import java.util.List;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.PathReport;
 import net.donila.friend.mind.Mind;
 import net.donila.friend.mind.Prompt;
 import net.donila.friend.mind.Settings;
@@ -204,21 +205,7 @@ public class FriendEntity extends PathfinderMob {
                     }
                 }
 
-                PathReport report = new PathReport(
-                    this.getId(),
-                    PathReport.pointsOf(walking),
-                    walking == null ? 0 : walking.getNextNodeIndex(),
-                    PathReport.pointsOf(deadEnd),
-                    this.miningTarget,
-                    rejected,
-                    queued
-                );
-
-                for (ServerPlayer player : server.players()) {
-                    if (player.distanceToSqr(this) < 4096.0) {
-                        Platform.get().sendToPlayer(player, report);
-                    }
-                }
+                Hooks.reportsServer().path(this, walking, deadEnd, this.miningTarget, rejected, queued);
             }
         }
     }

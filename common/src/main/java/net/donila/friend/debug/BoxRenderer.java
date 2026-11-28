@@ -1,4 +1,4 @@
-package net.donila.friend.client;
+package net.donila.friend.debug;
 
 import net.donila.friend.platform.Client;
 
@@ -16,7 +16,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
-import net.donila.friend.debug.BoxReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -84,10 +83,9 @@ public final class BoxRenderer {
             RenderSystem.disableCull();
             RenderSystem.disableDepthTest();
             RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
-            BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-            buffer.begin(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+            BufferBuilder buffer = Tesselator.getInstance().begin(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
             edges(buffer, stack, whole(box.a(), box.b()));
-            BufferUploader.drawWithShader(buffer.end());
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
             RenderSystem.enableDepthTest();
             RenderSystem.enableCull();
             RenderSystem.depthMask(true);
@@ -128,8 +126,8 @@ public final class BoxRenderer {
             float ny = (float)(dy / len);
             float nz = (float)(dz / len);
             Pose pose = stack.last();
-            buffer.vertex(pose.pose(), (float)x1, (float)y1, (float)z1).color(EDGE[0], EDGE[1], EDGE[2], 1.0F).normal(nx, ny, nz).endVertex();
-            buffer.vertex(pose.pose(), (float)x2, (float)y2, (float)z2).color(EDGE[0], EDGE[1], EDGE[2], 1.0F).normal(nx, ny, nz).endVertex();
+            buffer.addVertex(pose, (float)x1, (float)y1, (float)z1).setColor(EDGE[0], EDGE[1], EDGE[2], 1.0F).setNormal(pose, nx, ny, nz);
+            buffer.addVertex(pose, (float)x2, (float)y2, (float)z2).setColor(EDGE[0], EDGE[1], EDGE[2], 1.0F).setNormal(pose, nx, ny, nz);
         }
     }
 }

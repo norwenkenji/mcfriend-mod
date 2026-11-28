@@ -1,4 +1,4 @@
-package net.donila.friend.client;
+package net.donila.friend.debug;
 
 import net.donila.friend.platform.Client;
 
@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.donila.friend.debug.PathReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
@@ -147,9 +146,9 @@ public final class PathDebugRenderer {
                 Vec3 next = points.get(Math.min(i + 1, points.size() - 1));
                 Vec3 normal = next.subtract(point);
                 normal = normal.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 1.0, 0.0) : normal.normalize();
-                lines.addVertex(pose, (float)point.x, (float)point.y, (float)point.z)
-                    .setColor(r, g, b, 0.9F)
-                    .setNormal(pose, (float)normal.x, (float)normal.y, (float)normal.z);
+                lines.vertex(pose.pose(), (float)point.x, (float)point.y, (float)point.z)
+                    .color(r, g, b, 0.9F)
+                    .normal((float)normal.x, (float)normal.y, (float)normal.z).endVertex();
             }
 
             if (consumers instanceof BufferSource source) {

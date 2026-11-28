@@ -1,4 +1,4 @@
-package net.donila.friend.client;
+package net.donila.friend.debug;
 
 import net.donila.friend.platform.Client;
 
@@ -21,7 +21,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.donila.friend.debug.RouteReport;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.move.Move;
 import net.donila.friend.move.Moves;

@@ -1,5 +1,7 @@
 package net.donila.friend.item;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -7,7 +9,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.RouteReport;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Moves;
 import net.donila.friend.move.Route;
@@ -115,7 +116,7 @@ public class Marker extends Item {
 
     private static void draw(Player player, List<BlockPos> points) {
         if (player instanceof ServerPlayer server) {
-            Platform.get().sendToPlayer(server, new RouteReport(player.getId(), List.copyOf(points), List.of(), -1, null, 2));
+            Hooks.reportsServer().route(server, List.copyOf(points), List.of(), -1, null, 2);
         }
     }
 

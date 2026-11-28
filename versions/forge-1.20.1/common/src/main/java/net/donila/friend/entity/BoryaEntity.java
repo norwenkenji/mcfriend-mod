@@ -1,5 +1,9 @@
 package net.donila.friend.entity;
 
+
+import net.donila.friend.instrument.Hooks;
+import net.donila.friend.instrument.Json;
+import net.donila.friend.instrument.PanelHook;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,7 +22,6 @@ import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.ActionLog;
-import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.WeatherPanel;
 import net.donila.friend.debug.Откуда;
 import net.donila.friend.diary.Diary;
@@ -2556,17 +2559,17 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.notes.tidy(this.level().getGameTime());
         this.gather();
 
-        for (Panel.Flip flip : Panel.flips(this.getId())) {
+        for (PanelHook.Flip flip : Hooks.panel().flips(this.getId())) {
             this.flip(flip.name(), flip.on());
         }
 
         TalkPanel.take(this);
 
-        for (Panel.Edit edit : Panel.take(this.getId())) {
+        for (PanelHook.Edit edit : Hooks.panel().take(this.getId())) {
             this.meters.set(edit.meter(), edit.value());
         }
 
-        for (Panel.Forget forget : Panel.forgets(this.getId())) {
+        for (PanelHook.Forget forget : Hooks.panel().forgets(this.getId())) {
             this.diary.drop(forget.entry());
         }
 
@@ -2680,9 +2683,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.вода.tick(this);
         this.оДожде.tick(this);
         this.обУсталости.tick(this);
-        if (Panel.running() && ++this.sinceShown >= 5) {
+        if (Hooks.panel().running() && ++this.sinceShown >= 5) {
             this.sinceShown = 0;
-            Panel.publish(this.getId(), this.snapshot());
+            Hooks.panel().publish(this.getId(), this.snapshot());
         }
     }
 
@@ -2691,21 +2694,21 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         json.append("{\"кто\":")
             .append(this.getId())
             .append(",\"имя\":")
-            .append(Panel.quote(this.getName().getString()))
+            .append(Json.quote(this.getName().getString()))
             .append(",\"где\":")
-            .append(Panel.quote(String.format("%d, %d, %d", this.blockPosition().getX(), this.blockPosition().getY(), this.blockPosition().getZ())))
+            .append(Json.quote(String.format("%d, %d, %d", this.blockPosition().getX(), this.blockPosition().getY(), this.blockPosition().getZ())))
             .append(",\"дело\":")
-            .append(Panel.quote(this.ordered ? "приказ человека" : this.tasks.now()))
+            .append(Json.quote(this.ordered ? "приказ человека" : this.tasks.now()))
             .append(",\"здоровье\":")
-            .append(Panel.quote(String.format(Locale.ROOT, "%.1f из %.0f", this.getHealth(), this.getMaxHealth())))
+            .append(Json.quote(String.format(Locale.ROOT, "%.1f из %.0f", this.getHealth(), this.getMaxHealth())))
             .append(",\"погода\":")
-            .append(Panel.quote(this.погода.сейчас().словами()))
+            .append(Json.quote(this.погода.сейчас().словами()))
             .append(",\"мокрый\":")
             .append(this.вода.мокрый() ? this.вода.уровень() : 0)
             .append(",\"вВоде\":")
             .append(this.вода.вВоде())
             .append(",\"укрытие\":")
-            .append(Panel.quote(this.укрытие.словами()))
+            .append(Json.quote(this.укрытие.словами()))
             .append(",\"показатели\":[");
         boolean first = true;
 
@@ -2716,7 +2719,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             first = false;
             json.append("{\"имя\":")
-                .append(Panel.quote(meter.name()))
+                .append(Json.quote(meter.name()))
                 .append(",\"число\":")
                 .append(round(meter.value()))
                 .append(",\"низ\":")
@@ -2752,7 +2755,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             }
 
             firstSwitch = false;
-            json.append("{\"имя\":").append(Panel.quote(one.getKey())).append(",\"включён\":").append(one.getValue()).append('}');
+            json.append("{\"имя\":").append(Json.quote(one.getKey())).append(",\"включён\":").append(one.getValue()).append('}');
         }
 
         json.append("],\"журнал\":[");
@@ -2770,25 +2773,25 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 .append(",\"назад\":")
                 .append((now - entry.when()) / 20L)
                 .append(",\"что\":")
-                .append(Panel.quote(entry.what()))
+                .append(Json.quote(entry.what()))
                 .append(",\"с\":")
-                .append(Panel.quote(entry.detail()))
+                .append(Json.quote(entry.detail()))
                 .append(",\"вещь\":")
-                .append(Panel.quote(entry.thing()))
+                .append(Json.quote(entry.thing()))
                 .append(",\"сколько\":")
                 .append(entry.count())
                 .append(",\"дело\":")
-                .append(Panel.quote(entry.chapter()))
+                .append(Json.quote(entry.chapter()))
                 .append(",\"почему\":")
-                .append(Panel.quote(entry.why()))
+                .append(Json.quote(entry.why()))
                 .append(",\"кому\":")
-                .append(Panel.quote(entry.whom()))
+                .append(Json.quote(entry.whom()))
                 .append(",\"где\":")
-                .append(Panel.quote(entry.place()))
+                .append(Json.quote(entry.place()))
                 .append(",\"когда\":")
-                .append(Panel.quote(entry.daytime()))
+                .append(Json.quote(entry.daytime()))
                 .append(",\"класс\":")
-                .append(Panel.quote(Diary.классСобытия(entry.what()).имя))
+                .append(Json.quote(Diary.классСобытия(entry.what()).имя))
                 .append('}');
         }
 
@@ -3317,7 +3320,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         super.remove(reason);
-        Panel.forget(this.getId());
+        Hooks.panel().forget(this.getId());
     }
 
     @Override

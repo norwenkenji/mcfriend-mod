@@ -1,18 +1,16 @@
 package net.donila.friend;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.Comparator;
 import net.donila.friend.debug.BoryaCommand;
-import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
 import net.donila.friend.debug.JumpTest;
-import net.donila.friend.debug.Panel;
-import net.donila.friend.debug.PathReport;
 import net.donila.friend.debug.PlayerTrace;
 import net.donila.friend.debug.Replay;
-import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.SkillsCommand;
 import net.donila.friend.debug.SkillsPanel;
 import net.donila.friend.debug.SpeedTest;
@@ -96,15 +94,13 @@ public class McFriend {
         Chops.register();
         VillagerInBed.register();
         SkillsCommand.register();
+        Hooks.reportsServer().register();
         BoryaCommand.register();
         TalkPanel.start();
         Lines.load();
-        Platform.get().network().s2c(new Network.Type<>(PathReport.class, PathReport.ID, PathReport::read));
-        Platform.get().network().s2c(new Network.Type<>(RouteReport.class, RouteReport.ID, RouteReport::read));
         Platform.get().network().s2c(new Network.Type<>(HoldKeys.class, HoldKeys.ID, HoldKeys::read));
         Platform.get().network().s2c(new Network.Type<>(ChiselMode.class, ChiselMode.ID, ChiselMode::read));
         Platform.get().network().s2c(new Network.Type<>(TraceMode.class, TraceMode.ID, TraceMode::read));
-        Platform.get().network().s2c(new Network.Type<>(BoxReport.class, BoxReport.ID, BoxReport::read));
         Platform.get().network().s2c(new Network.Type<>(ВерстакПоказ.class, ВерстакПоказ.ID, ВерстакПоказ::read));
         Platform.get().network().c2s(new Network.Type<>(PlacedAsk.class, PlacedAsk.ID, PlacedAsk::read));
         Platform.get().network().s2c(new Network.Type<>(PlacedMarks.class, PlacedMarks.ID, PlacedMarks::read));
@@ -199,7 +195,7 @@ public class McFriend {
         Platform.get().network().s2c(new Network.Type<>(ОкноШахты.class, ОкноШахты.ID, ОкноШахты::read));
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
-        Panel.start(Settings.get().panelOpen);
+        Hooks.panel().start(Settings.get().panelOpen);
     }
 
     public static ResourceLocation id(String path) {

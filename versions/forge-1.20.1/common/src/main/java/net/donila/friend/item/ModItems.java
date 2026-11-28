@@ -1,5 +1,7 @@
 package net.donila.friend.item;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -8,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.Slice;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Breaking;
@@ -264,13 +265,13 @@ public class ModItems {
                     kinds.add(move.kind().ordinal());
                 }
 
-                Platform.get().sendToPlayer(server, new RouteReport(player.getId(), steps, kinds, -1, goal, 1, millis, cells));
+                Hooks.reportsServer().route(server, steps, kinds, -1, goal, 1);
             }
         }
 
         private static void clear(Player player) {
             if (player instanceof ServerPlayer server) {
-                Platform.get().sendToPlayer(server, new RouteReport(player.getId(), List.of(), List.of(), -1, null, 1));
+                Hooks.reportsServer().route(server, List.of(), List.of(), -1, null, 1);
             }
         }
 

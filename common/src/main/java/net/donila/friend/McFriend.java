@@ -1,18 +1,16 @@
 package net.donila.friend;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.Comparator;
 import net.donila.friend.debug.BoryaCommand;
-import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
 import net.donila.friend.debug.JumpTest;
-import net.donila.friend.debug.Panel;
-import net.donila.friend.debug.PathReport;
 import net.donila.friend.debug.PlayerTrace;
 import net.donila.friend.debug.Replay;
-import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.SkillsCommand;
 import net.donila.friend.debug.SkillsPanel;
 import net.donila.friend.debug.SpeedTest;
@@ -95,15 +93,13 @@ public class McFriend {
         Chops.register();
         VillagerInBed.register();
         SkillsCommand.register();
+        Hooks.reportsServer().register();
         BoryaCommand.register();
         TalkPanel.start();
         Lines.load();
-        Platform.get().network().s2c(PathReport.TYPE, PathReport.CODEC);
-        Platform.get().network().s2c(RouteReport.TYPE, RouteReport.CODEC);
         Platform.get().network().s2c(HoldKeys.TYPE, HoldKeys.CODEC);
         Platform.get().network().s2c(ChiselMode.TYPE, ChiselMode.CODEC);
         Platform.get().network().s2c(TraceMode.TYPE, TraceMode.CODEC);
-        Platform.get().network().s2c(BoxReport.TYPE, BoxReport.CODEC);
         Platform.get().network().s2c(ВерстакПоказ.TYPE, ВерстакПоказ.CODEC);
         Platform.get().network().c2s(PlacedAsk.TYPE, PlacedAsk.CODEC);
         Platform.get().network().s2c(PlacedMarks.TYPE, PlacedMarks.CODEC);
@@ -198,7 +194,7 @@ public class McFriend {
         Platform.get().network().s2c(ОкноШахты.TYPE, ОкноШахты.CODEC);
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
-        Panel.start(Settings.get().panelOpen);
+        Hooks.panel().start(Settings.get().panelOpen);
     }
 
     public static ResourceLocation id(String path) {

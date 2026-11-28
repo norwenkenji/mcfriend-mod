@@ -1,5 +1,7 @@
 package net.donila.friend.item;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -8,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.Cut;
 import net.donila.friend.move.Moves;
 
@@ -123,10 +124,13 @@ public class Frame extends Item {
 
     private static void show(ServerPlayer player) {
         BlockPos[] box = BOXES.get(player.getUUID());
-        BoxReport report = box == null
-            ? BoxReport.none()
-            : new BoxReport(box[0] != null, box[0] == null ? BlockPos.ZERO : box[0], box[1] != null, box[1] == null ? BlockPos.ZERO : box[1]);
-        Platform.get().sendToPlayer(player, report);
+        Hooks.reportsServer().box(
+            player,
+            box != null && box[0] != null,
+            box == null || box[0] == null ? BlockPos.ZERO : box[0],
+            box != null && box[1] != null,
+            box == null || box[1] == null ? BlockPos.ZERO : box[1]
+        );
     }
 
     private static void say(ServerPlayer player, String text) {

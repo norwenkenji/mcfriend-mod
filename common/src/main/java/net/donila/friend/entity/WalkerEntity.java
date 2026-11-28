@@ -1,5 +1,7 @@
 package net.donila.friend.entity;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +16,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.TickMeter;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
@@ -4706,15 +4707,9 @@ public class WalkerEntity extends PathfinderMob {
     private void report() {
         if (++this.sinceReport >= 10 && this.level() instanceof ServerLevel server) {
             this.sinceReport = 0;
-            RouteReport var5 = new RouteReport(
-                this.getId(), this.route.positions(), kinds(this.route), this.step, this.goal, 0, this.searchMillis, this.searchCells
+            Hooks.reportsServer().routeNear(
+                this, this.route.positions(), kinds(this.route), this.step, this.goal, 0, this.searchMillis, this.searchCells
             );
-
-            for (ServerPlayer player : server.players()) {
-                if (player.distanceToSqr(this) < 4096.0) {
-                    Platform.get().sendToPlayer(player, var5);
-                }
-            }
         }
     }
 

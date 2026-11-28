@@ -312,36 +312,7 @@ public final class Panel {
     }
 
     public static String quote(String raw) {
-        StringBuilder out = new StringBuilder("\"");
-
-        for (int i = 0; i < raw.length(); i++) {
-            char c = raw.charAt(i);
-            switch (c) {
-                case '\t':
-                    out.append("\\t");
-                    break;
-                case '\n':
-                    out.append("\\n");
-                    break;
-                case '\r':
-                    out.append("\\r");
-                    break;
-                case '"':
-                    out.append("\\\"");
-                    break;
-                case '\\':
-                    out.append("\\\\");
-                    break;
-                default:
-                    if (c < ' ') {
-                        out.append(String.format("\\u%04x", Integer.valueOf(c)));
-                    } else {
-                        out.append(c);
-                    }
-            }
-        }
-
-        return out.append('"').toString();
+        return net.donila.friend.instrument.Json.quote(raw);
     }
 
     public record Edit(int who, String meter, double value) {
