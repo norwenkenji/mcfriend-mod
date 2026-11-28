@@ -5,7 +5,6 @@
 	"compatibilityLevel": "JAVA_17",
 	"refmap": "mcfriend.refmap.json",
 	"mixins": [
-		"ExampleMixin",
 		"LookAtPlayerGoalAccess",
 		"MobHearsBorya",
 		"BlockItemPlacing",

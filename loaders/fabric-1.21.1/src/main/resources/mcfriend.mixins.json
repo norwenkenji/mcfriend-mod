@@ -3,7 +3,6 @@
 	"package": "net.donila.friend.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ExampleMixin",
 		"LookAtPlayerGoalAccess",
 		"MobHearsBorya",
 		"BlockItemPlacing",
