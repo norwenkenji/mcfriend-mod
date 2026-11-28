@@ -1,5 +1,7 @@
 package net.donila.friend.task;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.Откуда;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.face.Aim;
@@ -985,7 +986,7 @@ public final class Foe implements Task {
 
     private void наШаг(Foe.Шаг шаг) {
         this.шаг = шаг;
-        this.откудаШаг = Откуда.где();
+        this.откудаШаг = Hooks.origin().here();
     }
 
     @Override

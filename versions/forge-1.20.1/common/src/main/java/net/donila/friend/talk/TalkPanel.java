@@ -1,5 +1,7 @@
 package net.donila.friend.talk;
 
+
+import net.donila.friend.instrument.Hooks;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -20,8 +22,6 @@ import java.util.Map.Entry;
 import java.util.concurrent.atomic.AtomicReference;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.SkillsPanel;
-import net.donila.friend.debug.WeatherPanel;
 import net.donila.friend.entity.BoryaEntity;
 
 import net.minecraft.resources.ResourceLocation;
@@ -101,8 +101,7 @@ public final class TalkPanel {
                     fresh.createContext("/внимание", TalkPanel::notice);
                     fresh.createContext("/забыть", TalkPanel::forget);
                     fresh.createContext("/сбросить-встречи", TalkPanel::resetMet);
-                    WeatherPanel.routes(fresh);
-                    SkillsPanel.routes(fresh);
+                    Hooks.debug().routes(fresh);
                     fresh.setExecutor(null);
                     fresh.start();
                     server = fresh;
@@ -120,8 +119,7 @@ public final class TalkPanel {
                     McFriend.LOGGER.info("Речь, окно с телефона (тот же вайфай): http://{}:{}/", host, port);
                 }
 
-                WeatherPanel.адреса(port, lan());
-                SkillsPanel.адреса(port, lan());
+                Hooks.debug().addresses(port, lan());
             }
         }
     }

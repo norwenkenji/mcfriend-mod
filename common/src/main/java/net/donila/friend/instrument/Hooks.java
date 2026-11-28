@@ -95,4 +95,46 @@ public final class Hooks {
         }
         return reportsClient;
     }
+
+    private static Telemetry telemetry;
+    private static Origin origin;
+
+    /** Телеметрия действий. В релизе — {@link Telemetry#NONE}. */
+    public static Telemetry telemetry() {
+        if (telemetry == null) {
+            Object module = optional("net.donila.friend.debug.TelemetryImpl");
+            telemetry = module instanceof Telemetry hook ? hook : Telemetry.NONE;
+        }
+        return telemetry;
+    }
+
+    /** Метки места вызова. В релизе — пустые строки без чтения стека. */
+    public static Origin origin() {
+        if (origin == null) {
+            Object module = optional("net.donila.friend.debug.OriginImpl");
+            origin = module instanceof Origin hook ? hook : Origin.NONE;
+        }
+        return origin;
+    }
+
+    private static DebugHooks debug;
+    private static ClientDebugHooks clientDebug;
+
+    /** Серверный отладочный слой. В релизе — {@link DebugHooks#NONE}. */
+    public static DebugHooks debug() {
+        if (debug == null) {
+            Object module = optional("net.donila.friend.debug.DebugHooksImpl");
+            debug = module instanceof DebugHooks hook ? hook : DebugHooks.NONE;
+        }
+        return debug;
+    }
+
+    /** Клиентский отладочный слой. В релизе — {@link ClientDebugHooks#NONE}. */
+    public static ClientDebugHooks clientDebug() {
+        if (clientDebug == null) {
+            Object module = optional("net.donila.friend.debug.ClientDebugHooksImpl");
+            clientDebug = module instanceof ClientDebugHooks hook ? hook : ClientDebugHooks.NONE;
+        }
+        return clientDebug;
+    }
 }

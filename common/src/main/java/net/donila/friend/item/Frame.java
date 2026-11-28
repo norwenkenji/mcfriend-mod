@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.Cut;
+import net.donila.friend.place.Cut;
 import net.donila.friend.move.Moves;
 
 import net.minecraft.core.BlockPos;

@@ -1,8 +1,9 @@
 package net.donila.friend.item;
 
+
+import net.donila.friend.instrument.Hooks;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.TraceMode;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +47,7 @@ public class Recorder extends Item {
         McFriend.LOGGER.info(line);
         player.displayClientMessage(Component.literal(line), true);
         if (player instanceof ServerPlayer server) {
-            Platform.get().sendToPlayer(server, new TraceMode(writing));
+            Hooks.debug().traceMode(server, writing);
         }
     }
 }

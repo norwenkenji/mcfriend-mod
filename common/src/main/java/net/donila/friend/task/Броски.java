@@ -1,5 +1,7 @@
 package net.donila.friend.task;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -10,7 +12,6 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.ПробаПодарка;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -125,7 +126,7 @@ public final class Броски {
                 }
             );
         if (who.getTags().contains("mcfriend.proba_podarka")) {
-            ПробаПодарка.сказать(б.кто, что, б.процент, б.суд == Броски.Суд.ПОДАРОК, б.угол, взгляд, б.даль, близко, б.упала, рядом, б.скорость, стоял);
+            Hooks.debug().giftProbe(б.кто, что, б.процент, б.суд == Броски.Суд.ПОДАРОК, б.угол, взгляд, б.даль, близко, б.упала, рядом, б.скорость, стоял);
         }
     }
 

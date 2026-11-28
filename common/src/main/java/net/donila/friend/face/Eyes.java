@@ -1,9 +1,10 @@
 package net.donila.friend.face;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import net.donila.friend.debug.Откуда;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.meter.Tiredness;
@@ -186,7 +187,7 @@ public final class Eyes {
 
     public void смотреть(Entity кто) {
         if (!this.дуется(кто)) {
-            this.откудаВзгляда = Откуда.где();
+            this.откудаВзгляда = Hooks.origin().here();
             this.отДелаКто = кто;
             this.отДелаГде = null;
             this.отДелаЖивая = кто instanceof LivingEntity;
@@ -196,7 +197,7 @@ public final class Eyes {
 
     public void смотреть(Vec3 куда, boolean живая) {
         if (!this.наТого(куда)) {
-            this.откудаВзгляда = Откуда.где();
+            this.откудаВзгляда = Hooks.origin().here();
             this.отДелаКто = null;
             this.отДелаГде = куда;
             this.отДелаЖивая = живая;
@@ -351,7 +352,7 @@ public final class Eyes {
     }
 
     public void отпустить() {
-        this.откудаВзгляда = Откуда.где();
+        this.откудаВзгляда = Hooks.origin().here();
         this.отДелаКто = null;
         this.отДелаГде = null;
         this.отДелаГлазами = false;
@@ -1362,7 +1363,7 @@ public final class Eyes {
 
     public void выходка(int какая, float держит) {
         if (!this.who.level().isClientSide) {
-            this.откудаЛица = Откуда.где();
+            this.откудаЛица = Hooks.origin().here();
             if (Math.abs(какая) == 5 || !this.испугИграет() && (!this.выходкаРеплики || this.выходкаКакая == 0)) {
                 this.начать(какая, держит);
             } else {

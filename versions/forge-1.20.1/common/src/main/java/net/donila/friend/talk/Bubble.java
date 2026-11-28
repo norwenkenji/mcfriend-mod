@@ -1,5 +1,7 @@
 package net.donila.friend.talk;
 
+
+import net.donila.friend.instrument.Hooks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -8,8 +10,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.ActionLog;
-import net.donila.friend.debug.Откуда;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -94,8 +94,8 @@ public final class Bubble {
     private void сказать(Lines.Фраза фраза, Object чья, boolean лицо, String место) {
         if (!this.спит && !фраза.куски().isEmpty()) {
             String откуда = null;
-            if (ActionLog.пишет()) {
-                String где = Откуда.где();
+            if (Hooks.telemetry().writing()) {
+                String где = Hooks.origin().here();
                 откуда = место == null ? где : (где != null && !где.isEmpty() ? где + " · " + место : место);
             }
 

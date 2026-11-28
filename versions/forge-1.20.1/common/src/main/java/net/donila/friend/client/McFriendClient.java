@@ -9,9 +9,6 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.client.okno.ОкноБориКлиент;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.client.wheel.WheelScreen;
-import net.donila.friend.debug.ChiselMode;
-import net.donila.friend.debug.HoldKeys;
-import net.donila.friend.debug.TraceMode;
 import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Peepers;
@@ -60,6 +57,7 @@ public class McFriendClient {
         WheelScreen.клавиша = openWheel;
         Hooks.qaClient();
         Hooks.reportsClient().register();
+        Hooks.clientDebug().register();
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         ОкноБориКлиент.register();
         Platform.get().network().onClient(ОкноШахты.class, (payload, context) -> context.client().execute(() -> SkillsScreen.шахтуСразу = true));
@@ -68,25 +66,12 @@ public class McFriendClient {
                 context.client().setScreen(new WheelScreen(payload));
             }
         }));
-        Platform.get().network().onClient(ChiselMode.class, (payload, context) -> context.client().execute(() -> ChiselRenderer.showing(payload.on())));
-        Platform.get().network().onClient(
-            TraceMode.class, (payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
-        );
         Platform.get().network().onClient(PlacedMarks.class, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         Platform.get().network().onClient(BoryaBeds.class, (payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
         Platform.get().network().onClient(
             ВерстакПоказ.class, (payload, context) -> context.client().execute(() -> ВерстакПризрак.показ(payload.on(), payload.печка()))
         );
         Platform.get().network().onClient(HomeZones.class, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
-        Platform.get().network().onClient(HoldKeys.class, (payload, context) -> {
-            Minecraft client = Minecraft.getInstance();
-            client.options.keyUp.setDown(payload.forward());
-            client.options.keySprint.setDown(payload.sprint());
-            client.options.keyJump.setDown(payload.jump());
-            if (client.player != null) {
-                client.player.setSprinting(payload.sprint());
-            }
-        });
         Platform.get().client().playDisconnect((handler, client) -> {
         Hooks.reportsClient().forget();
             PlacedRenderer.forget();

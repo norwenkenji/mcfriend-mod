@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.Slice;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Move;
@@ -219,7 +218,9 @@ public class ModItems {
                             new Object[]{i + 1, move.from().toShortString(), move.to().toShortString(), name(move.kind()), String.format("%.2f", move.cost())}
                         );
                     if (move.kind() == Move.Kind.JUMP) {
-                        McFriend.LOGGER.info(Slice.overJump(level, move.from(), move.to(), body));
+                        if (Hooks.debug().available()) {
+            McFriend.LOGGER.info(Hooks.debug().describeJump(level, move.from(), move.to(), body));
+        }
                     }
                 }
 

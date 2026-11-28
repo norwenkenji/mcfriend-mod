@@ -16,7 +16,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.TickMeter;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.item.КиркаХозяйки;
@@ -1292,7 +1291,7 @@ public class WalkerEntity extends PathfinderMob {
 
         this.thinking = Thinker.start(this.level(), from, where, this.body(), cap, aiming, this.stickyCells(), this.banned(), gone, put, dry);
         this.ответНеРаньше = this.tickCount + this.задержкаПоиска;
-        TickMeter.searched((System.nanoTime() - snapped) / 1000000.0);
+        Hooks.debug().searched((System.nanoTime() - snapped) / 1000000.0);
         this.thinkingRun = run;
         this.thinkingWhy = короткий ? why + ", первый кусок коротко" : why;
         this.thinkingTrial = trial;
@@ -3599,7 +3598,7 @@ public class WalkerEntity extends PathfinderMob {
         long начал = System.nanoTime();
         Route прочь = Escape.find(this.level(), this.blockPosition(), this.body(), злые, СПОСОБ_ЗЛЫЕ >= 6 ? 16 : 22, 26, 2500);
         double мс = (System.nanoTime() - начал) / 1000000.0;
-        TickMeter.searched(мс);
+        Hooks.debug().searched(мс);
         if (прочь.moves().isEmpty()) {
             McFriend.LOGGER.info(this.ярлык() + "Ходок: злой в {} бл, а отбежать некуда", String.format(Locale.ROOT, "%.0f", доМеня));
         } else {

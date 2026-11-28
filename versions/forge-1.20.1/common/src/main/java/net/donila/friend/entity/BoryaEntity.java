@@ -21,9 +21,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.ActionLog;
-import net.donila.friend.debug.WeatherPanel;
-import net.donila.friend.debug.Откуда;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.diary.When;
 import net.donila.friend.diary.Where;
@@ -663,9 +660,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             }
 
             if (!this.level().isClientSide) {
-                ActionLog.тик(this);
+                Hooks.telemetry().tick(this);
             } else {
-                ActionLog.тикКлиента(this);
+                Hooks.telemetry().clientTick(this);
             }
         }
     }
@@ -726,7 +723,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (this.level().isClientSide || this.level().getGameTime() != this.отпустилВ) {
             super.startUsingItem(hand);
             if (!this.level().isClientSide && this.щитПоднят()) {
-                this.щитГде = Откуда.где(BoryaEntity.class);
+                this.щитГде = Hooks.origin().here(BoryaEntity.class);
             }
         }
     }
@@ -737,7 +734,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         if (!this.level().isClientSide && this.щитПоднят()) {
-            this.щитГде = Откуда.где(BoryaEntity.class);
+            this.щитГде = Hooks.origin().here(BoryaEntity.class);
         }
 
         super.stopUsingItem();
@@ -745,7 +742,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     protected void дорогиНет(BlockPos куда) {
-        ActionLog.дорогиНет(this, куда);
+        Hooks.telemetry().noRoad(this, куда);
     }
 
     public void hurtCurrentlyUsedShield(float amount) {
@@ -865,7 +862,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         if (!this.level().isClientSide && (больно || вЩит) && (source.getEntity() != null || source.getDirectEntity() != null)) {
-            ActionLog.поНему(this, source, было, щит, щитТиков, держит, вЩит, this.getDeltaMovement().subtract(ходДо).horizontalDistance());
+            Hooks.telemetry().wasHit(this, source, было, щит, щитТиков, держит, вЩит, this.getDeltaMovement().subtract(ходДо).horizontalDistance());
         }
 
         if (больно && !this.level().isClientSide) {
@@ -2607,7 +2604,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.watched.tick(this);
         this.погода.tick(this);
         this.укрытие.tick(this);
-        WeatherPanel.боря(this);
+        Hooks.debug().boryaState(this);
         if (this.дом.tick(this)) {
             this.событияДома.проверить(this, this.дом.игрок(), this.дом.последние());
             this.кровать.проверить(this);

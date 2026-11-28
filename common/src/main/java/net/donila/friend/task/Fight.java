@@ -1,5 +1,7 @@
 package net.donila.friend.task;
 
+
+import net.donila.friend.instrument.Hooks;
 import net.donila.friend.platform.Platform;
 
 import java.util.ArrayList;
@@ -13,7 +15,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.ActionLog;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.move.Terrain;
@@ -756,7 +757,7 @@ public final class Fight implements Task {
                 who.hurry(true);
                 who.sendTo(this.куда);
                 this.отскокКуда = who.цельХода();
-                ActionLog.отскок(who, от, this.куда);
+                Hooks.telemetry().bounce(who, от, this.куда);
             }
         }
     }
@@ -853,7 +854,7 @@ public final class Fight implements Task {
                     if (бок == Fight.Бок.СТУПЕНЬКА || арбалетЗаряжен || м.getTicksUsingItem() >= 12) {
                         начат = true;
                         this.вбокСторона = сторона;
-                        ActionLog.вбок(
+                        Hooks.telemetry().stepAside(
                             who,
                             м,
                             м.getTicksUsingItem(),
@@ -1338,7 +1339,7 @@ public final class Fight implements Task {
 
         Player былНа = Threat.наКого(м) instanceof Player на ? на : null;
         boolean попал = м.hurt(who.damageSources().mobAttack(who), вПрыжке ? сила * 1.5F : сила);
-        ActionLog.бьёт(who, м, попал, было, м.getHealth(), вПрыжке);
+        Hooks.telemetry().strike(who, м, попал, было, м.getHealth(), вПрыжке);
         if (попал) {
             големНаТебе(м, былНа);
         }

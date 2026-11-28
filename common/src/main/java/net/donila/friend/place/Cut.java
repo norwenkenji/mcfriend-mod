@@ -1,4 +1,4 @@
-package net.donila.friend.debug;
+package net.donila.friend.place;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

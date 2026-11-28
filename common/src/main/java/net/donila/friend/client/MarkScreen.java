@@ -1,10 +1,11 @@
 package net.donila.friend.client;
 
+
+import net.donila.friend.instrument.Hooks;
 import net.donila.friend.platform.ClientOnly;
 
 import java.util.List;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.Отметка;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -28,11 +29,11 @@ public final class MarkScreen extends Screen {
     }
 
     public static void открыть(Minecraft игра) {
-        int номер = Отметка.следующая();
+        int номер = Hooks.clientDebug().markNext();
         McFriend.LOGGER.info("ОТМЕТКА {} | ==== нажал клавишу, {} ====", номер, игра.fpsString);
         IntegratedServer сервер = игра.getSingleplayerServer();
         if (сервер != null) {
-            сервер.execute(() -> Отметка.снимок(сервер, номер));
+            сервер.execute(() -> Hooks.clientDebug().markSnapshot(сервер, номер));
         }
 
         игра.setScreen(new MarkScreen(номер));
@@ -68,7 +69,7 @@ public final class MarkScreen extends Screen {
     }
 
     public void onClose() {
-        Отметка.текст(this.номер, this.поле.getValue());
+        Hooks.clientDebug().markText(this.номер, this.поле.getValue());
         if (this.minecraft != null && this.minecraft.player != null) {
             this.minecraft.player.displayClientMessage(Component.translatable("mcfriend.mark.saved", new Object[]{this.номер}), false);
         }

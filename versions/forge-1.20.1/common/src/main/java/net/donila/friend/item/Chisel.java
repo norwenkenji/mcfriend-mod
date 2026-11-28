@@ -1,7 +1,7 @@
 package net.donila.friend.item;
 
-import net.donila.friend.debug.ChiselTest;
-import net.donila.friend.debug.Slice;
+
+import net.donila.friend.instrument.Hooks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -19,7 +19,7 @@ public class Chisel extends Item {
     public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
         ItemStack held = user.getItemInHand(hand);
         if (!world.isClientSide) {
-            ChiselTest.toggle(user);
+            Hooks.debug().chiselToggle(user);
         }
 
         return InteractionResultHolder.success(held);
@@ -29,9 +29,9 @@ public class Chisel extends Item {
         Player player = context.getPlayer();
         if (!context.getLevel().isClientSide && player != null) {
             if (player.isShiftKeyDown()) {
-                Slice.dump(player, context.getClickedPos());
+                Hooks.clientDebug().sliceDump(player, context.getClickedPos());
             } else {
-                ChiselTest.toggle(player);
+                Hooks.debug().chiselToggle(player);
             }
 
             return InteractionResult.SUCCESS;
