@@ -36,7 +36,7 @@ public abstract class MobHearsBorya implements Hears {
     @Unique
     private long mcfriend$до;
 
-    @Inject(method = "<init>", at = @At("TAIL"))
+    @Inject(require = 0, method = "<init>", at = @At("TAIL"))
     private void mcfriend$замечатьБорю(EntityType<? extends Mob> type, Level level, CallbackInfo info) {
         Mob сам = (Mob)(Object)this;
         if (level != null && !level.isClientSide && Lines.знаем(сам)) {

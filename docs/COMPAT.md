@@ -94,3 +94,38 @@
 - Инжекты в `Mob`/`ServerLevel` держать с `cancellable = false`, если не нужно отменять ваниль:
   отмена — главный источник «у меня мод не работает».
 - Аксессоры и инвокеры — предпочтительный способ достать приватное поле: конфликтов не дают.
+
+## 7. Что уже сделано (проверено)
+
+1. **Миксины перестали валить игру при отсутствии цели.** На трёх `@Redirect`
+   (`DespawnNearBorya`, `SpawnNearBorya`, `SkipNightWithBorya`) и двух `@Inject` с `TAIL`
+   (`MobHearsBorya`, `MobTargetsBorya`) выставлено `require = 0`: если инструкция не найдена
+   (другой мод убрал вызов, ваниль изменилась), фича тихо не применяется, а игра стартует.
+   От конфликта двух `@Redirect` на одну инструкцию это по-прежнему не спасает — лечится
+   только MixinExtras (§3).
+
+2. **Проверено, что миксины реально применяются** на Forge 1.21.1 — лог с
+   `-Dmixin.debug.verbose=true`:
+   `Mixing SkipNightWithBorya … into net.minecraft.server.level.ServerLevel`,
+   `Mixing MobHearsBorya … into net.minecraft.world.entity.Mob`,
+   `Mixing DespawnNearBorya … into net.minecraft.world.entity.Mob` и т.д.,
+   `Preparing mcfriend.mixins.json (17)`.
+
+3. **Найдено попутно:** Mixin предупреждает
+   `Compatibility level JAVA_21 … higher than the maximum level supported by this version of mixin (JAVA_13)`.
+   Это значит, что конфиг заявляет JAVA_21, а бандл Mixin в этой сборке Forge поддерживает до 13 —
+   предупреждение, не ошибка (миксины применяются), но правильнее поставить `JAVA_17`,
+   чтобы не пугать тех, кто читает лог. На 1.20.1 стоит `JAVA_17` — там предупреждения нет.
+
+## 8. Осталось: снять риск конфликта `@Redirect`
+
+Нужен MixinExtras. Порядок:
+
+1. `common/` — переписать три редиректа на `@WrapOperation` (MixinExtras компонуется с чужими
+   обёртками и не конфликтует).
+2. Fabric и NeoForge — только импорт: библиотека уже в комплекте (`mixinextras-fabric-0.4.1`,
+   `mixinextras-neoforge-0.5.0`, проверено по содержимому jar-ов лоадеров).
+3. Forge 1.21.1 и 1.20.1 — добавить `mixinextras-forge` как зависимость и вложить в jar
+   (jar-in-jar); в этих версиях библиотеки нет.
+4. Проверка: сборка всех четырёх целей + прогон сервера с `-Dmixin.debug.verbose=true` и
+   отсутствием `Critical injection failure`.

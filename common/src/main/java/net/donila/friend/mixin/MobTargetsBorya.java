@@ -36,7 +36,7 @@ public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Це
     @Shadow
     protected abstract AABB getTargetSearchArea(double var1);
 
-    @Inject(method = "findTarget", at = @At("TAIL"))
+    @Inject(require = 0, method = "findTarget", at = @At("TAIL"))
     private void mcfriend$иБорю(CallbackInfo info) {
         if (this.mcfriend$наИгрока() && !this.mob.level().isClientSide) {
             List<BoryaEntity> бори = this.mob
