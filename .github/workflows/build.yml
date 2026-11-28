@@ -57,3 +57,16 @@ jobs:
           path: ${{ matrix.dir }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
+
+  # Информационная джоба: показывает, что разошлось между common/ (1.21.1) и
+  # versions/forge-1.20.1/common/. Ничего не блокирует — это отчёт, не запрет.
+  sync-report:
+    name: common-sync
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: diverged files
+        shell: pwsh
+        run: ./tools/sync-report.ps1 -Summary
